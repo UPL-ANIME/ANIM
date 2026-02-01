@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XM-Cosmos-Dubing</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Roboto', Arial, sans-serif;
+    }
+    
+    body {
+      background-color: #0f0f0f;
+      color: #fff;
+    }
+    
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background-color: #0f0f0f;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      order: 1;
+      flex: 1;
+      min-width: 120px;
+    }
+    
+    .logo-image {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      overflow: hidden;
+      margin-right: 8px;
+      background-color: #ff0000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .logo-image img {
+      width: 20px;
+      height: 20px;
+      object-fit: cover;
+    }
+    
+    .logo span {
+      font-size: 18px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    
+    .search-bar {
+      order: 3;
+      width: 100%;
+      margin-top: 12px;
+      display: flex;
+    }
+    
+    .search-bar input {
+      width: 100%;
+      padding: 8px 12px;
+      background-color: #121212;
+      border: 1px solid #303030;
+      color: #fff;
+      font-size: 14px;
+      border-radius: 20px 0 0 20px;
+    }
+    
+    .search-bar button {
+      padding: 0 15px;
+      background-color: #222;
+      border: 1px solid #303030;
+      border-left: none;
+      color: #fff;
+      cursor: pointer;
+      border-radius: 0 20px 20px 0;
+    }
+    
+    .user-actions {
+      display: flex;
+      align-items: center;
+      order: 2;
+      justify-content: flex-end;
+      flex: 1;
+    }
+    
+    .user-actions i {
+      margin-left: 15px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    
+    .container {
+      display: flex;
+      flex-direction: column-reverse;
+    }
+    
+    .sidebar {
+      display: flex;
+      overflow-x: auto;
+      padding: 8px 0;
+      background-color: #0f0f0f;
+      position: sticky;
+      bottom: 0;
+      z-index: 90;
+      border-top: 1px solid #333;
+    }
+    
+    .sidebar::-webkit-scrollbar {
+      display: none;
+    }
+    
+    .sidebar-item {
+      padding: 8px 12px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      min-width: 70px;
+      text-align: center;
+      margin: 0 4px;
+    }
+    
+    .sidebar-item:hover {
+      background-color: #272727;
+    }
+    
+    .sidebar-item.active {
+      background-color: #272727;
+    }
+    
+    .sidebar-item i {
+      margin-right: 0;
+      margin-bottom: 4px;
+      font-size: 18px;
+    }
+    
+    .sidebar-item span {
+      font-size: 10px;
+    }
+    
+    .main-content {
+      flex: 1;
+      padding: 12px;
+      padding-bottom: 60px;
+    }
+    
+    .collections-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    
+    .collection-card {
+      background-color: #181818;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    
+    .collection-card:hover {
+      transform: translateY(-3px);
+    }
+    
+    .collection-thumbnail {
+      width: 100%;
+      height: 0;
+      padding-bottom: 56.25%; /* 16:9 aspect ratio */
+      position: relative;
+    }
+    
+    .collection-thumbnail img {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .video-count {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background-color: rgba(0,0,0,0.7);
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-size: 10px;
+    }
+    
+    .collection-info {
+      padding: 12px;
+    }
+    
+    .collection-title {
+      font-weight: 500;
+      margin-bottom: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      font-size: 14px;
+    }
+    
+    .collection-meta {
+      color: #aaa;
+      font-size: 12px;
+    }
+    
+    /* Modal styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.9);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      color: white;
+      font-size: 30px;
+      font-weight: bold;
+      cursor: pointer;
+      z-index: 1001;
+      background-color: rgba(0,0,0,0.5);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-player {
+      width: 100%;
+      flex: 1;
+      border: none;
+    }
+
+    .collection-videos {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 40vh;
+      overflow-y: auto;
+      background-color: #0f0f0f;
+    }
+
+    .collection-video-item {
+      background-color: #272727;
+      padding: 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .collection-video-item:hover {
+      background-color: #3d3d3d;
+    }
+
+    .collection-video-item h4 {
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .collection-video-item p {
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    .video-details {
+      padding: 12px;
+      color: white;
+      background-color: #0f0f0f;
+    }
+
+    .video-details h2 {
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    .video-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: #aaa;
+      font-size: 12px;
+    }
+
+    /* Add video modal */
+    .add-video-modal {
+      display: none;
+      position: fixed;
+      z-index: 1001;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.9);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .add-video-content {
+      background-color: #181818;
+      padding: 20px;
+      border-radius: 8px;
+      width: 95%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .add-video-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .add-video-form input, 
+    .add-video-form select,
+    .add-video-form textarea {
+      padding: 10px;
+      background-color: #121212;
+      border: 1px solid #303030;
+      color: #fff;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .add-video-form button {
+      padding: 12px;
+      background-color: #065fd4;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    /* Add collection modal */
+    .add-collection-modal {
+      display: none;
+      position: fixed;
+      z-index: 1001;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.9);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .add-collection-content {
+      background-color: #181818;
+      padding: 20px;
+      border-radius: 8px;
+      width: 95%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .add-collection-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .add-collection-form input, 
+    .add-collection-form textarea {
+      padding: 10px;
+      background-color: #121212;
+      border: 1px solid #303030;
+      color: #fff;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .add-collection-form button {
+      padding: 12px;
+      background-color: #065fd4;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    /* Tablet and larger screens */
+    @media (min-width: 600px) {
+      header {
+        flex-wrap: nowrap;
+        padding: 12px 16px;
+      }
+      
+      .logo {
+        order: 1;
+        flex: 0 1 auto;
+      }
+      
+      .search-bar {
+        order: 2;
+        width: auto;
+        margin: 0 12px;
+        flex: 1;
+        min-width: 200px;
+        max-width: 600px;
+      }
+      
+      .user-actions {
+        order: 3;
+        flex: 0 1 auto;
+      }
+      
+      .container {
+        flex-direction: row;
+      }
+      
+      .sidebar {
+        display: block;
+        width: 72px;
+        padding: 12px 0;
+        height: calc(100vh - 56px);
+        overflow-y: auto;
+        position: sticky;
+        top: 56px;
+        bottom: auto;
+        border-top: none;
+        border-right: 1px solid #333;
+      }
+      
+      .sidebar-item {
+        flex-direction: row;
+        padding: 12px;
+        margin: 0 0 4px 0;
+        min-width: auto;
+        text-align: left;
+      }
+      
+      .sidebar-item i {
+        margin-right: 16px;
+        margin-bottom: 0;
+        font-size: 20px;
+      }
+      
+      .sidebar-item span {
+        font-size: 14px;
+        display: none;
+      }
+      
+      .main-content {
+        padding: 16px;
+        padding-bottom: 16px;
+      }
+      
+      .collections-container {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 16px;
+      }
+      
+      .collection-thumbnail {
+        height: 180px;
+        padding-bottom: 0;
+      }
+    }
+
+    /* Desktop screens */
+    @media (min-width: 900px) {
+      .sidebar {
+        width: 240px;
+      }
+      
+      .sidebar-item span {
+        display: inline;
+      }
+      
+      .modal-content {
+        width: 90%;
+        height: 80vh;
+        max-width: 1200px;
+      }
+      
+      .video-player {
+        height: 70%;
+      }
+      
+      .collection-videos {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        display: grid;
+        max-height: 25vh;
+      }
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="logo-image">
+        <img src="https://assets-prd.ignimgs.com/2022/08/17/top25animecharacters-blogroll-1660777571580.jpg" 
+             alt="MyTube Logo">
+      </div>
+      <span>MyTube</span>
+    </div>
+    
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Qidirish..." onkeyup="searchCollections()">
+      <button><i class="material-icons">search</i></button>
+    </div>
+    
+    <div class="user-actions">
+      <i class="material-icons" onclick="openAddCollectionModal()">create_new_folder</i>
+      <i class="material-icons" onclick="openAddVideoModal()">add</i>
+      <i class="material-icons">notifications</i>
+      <i class="material-icons">account_circle</i>
+    </div>
+  </header>
+  
+  <div class="container">
+    <div class="sidebar">
+      <div class="sidebar-item active">
+        <i class="material-icons">home</i>
+        <span>Bosh sahifa</span>
+      </div>
+      <div class="sidebar-item">
+        <i class="material-icons">explore</i>
+        <span>Ommabop</span>
+      </div>
+      <div class="sidebar-item">
+        <i class="material-icons">subscriptions</i>
+        <span>Obunalar</span>
+      </div>
+      <div class="sidebar-item">
+        <i class="material-icons">video_library</i>
+        <span>Kutubxona</span>
+      </div>
+      <div class="sidebar-item">
+        <i class="material-icons">history</i>
+        <span>Tarix</span>
+      </div>
+      <div class="sidebar-item">
+        <i class="material-icons">play_arrow</i>
+        <span>Videolarim</span>
+      </div>
+      <div class="sidebar-item">
+        <i class="material-icons">watch_later</i>
+        <span>Keyinroq</span>
+      </div>
+      <div class="sidebar-item">
+        <i class="material-icons">thumb_up</i>
+        <span>Yoqqan videolar</span>
+      </div>
+    </div>
+    
+    <div class="main-content">
+      <div class="collections-container" id="collectionsContainer">
+        <!-- Collections will be added here dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Collection Modal -->
+  <div id="collectionModal" class="modal">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <div class="modal-content">
+      <iframe id="videoPlayer" class="video-player" allowfullscreen></iframe>
+      <div class="video-details">
+        <h2 id="modalCollectionTitle"></h2>
+        <div class="video-stats">
+          <span id="modalCollectionCount"></span>
+          <span id="modalCollectionDesc"></span>
+        </div>
+      </div>
+      <div class="collection-videos" id="collectionVideos">
+        <!-- Videos in collection will be added here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Video Modal -->
+  <div id="addVideoModal" class="add-video-modal">
+    <div class="add-video-content">
+      <span class="close" onclick="closeAddVideoModal()">&times;</span>
+      <h2>Video Qo'shish</h2>
+      <form class="add-video-form" onsubmit="addNewVideo(event)">
+        <select id="videoType">
+          <option value="youtube">YouTube Video</option>
+          <option value="screenpal">ScreenPal Video</option>
+        </select>
+        <input type="text" id="videoUrl" placeholder="Video URL yoki ID" required>
+        <input type="text" id="videoTitle" placeholder="Video Nomi" required>
+        <input type="text" id="videoAuthor" placeholder="Muallif" required>
+        <input type="text" id="videoViews" placeholder="Ko'rishlar soni" value="0 ko'rish">
+        <input type="text" id="videoDuration" placeholder="Davomiylik (misol: 3:45)" required>
+        <select id="collectionSelect" required>
+          <!-- Collections will be added here -->
+        </select>
+        <button type="submit">Qo'shish</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Collection Modal -->
+  <div id="addCollectionModal" class="add-collection-modal">
+    <div class="add-collection-content">
+      <span class="close" onclick="closeAddCollectionModal()">&times;</span>
+      <h2>Yangi Video Kolleksiyasi</h2>
+      <form class="add-collection-form" onsubmit="addNewCollection(event)">
+        <input type="text" id="collectionTitle" placeholder="Kolleksiya nomi" required>
+        <textarea id="collectionDesc" placeholder="Tavsif" rows="3"></textarea>
+        <input type="text" id="collectionThumbnail" placeholder="Rasm URL (ixtiyoriy)">
+        <button type="submit">Yaratish</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Sample collections data
+    let collections = [
+      {
+        id: 2,
+        title: "ReZero",
+        description: "Hayotni noldan boshlash",
+        thumbnail: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRBkBsqYYYwEVQyOjPj2yOBHoD2URfCpHEHbw&s",
+        videos: [
+          {
+            id: 4,
+            title: "ReZero 1-fasl {1-qism}",
+            author: "Hayotni noldan boshlash",
+            views: "124K ko'rish",
+            duration: "3:45",
+            url: "https://www.youtube.com/embed/XmAsiC3vK5s",
+            type: "youtube"
+          },
+          {
+            id: 5,
+            title: "ReZero 1-fasl {2-qism}",
+            author: "Hayotni noldan boshlash",
+            views: "89K ko'rish",
+            duration: "4:12",
+            url: "https://www.youtube.com/embed/XmAsiC3vK5s",
+            type: "youtube"
+          },
+          {
+            id: 7,
+            title: "ReZero 1-fasl {3-qism}",
+            author: "Hayotni noldan boshlash",
+            views: "89K ko'rish",
+            duration: "4:12",
+            url: "https://www.youtube.com/embed/XmAsiC3vK5s",
+            type: "youtube"
+          },
+          {
+            id: 6,
+            title: "ReZero 1-fasl {4-qism}",
+            author: "Hayotni noldan boshlash",
+            views: "50K ko'rish",
+            duration: "2:30",
+            url: "cT12j1nXZxj",
+            type: "screenpal"
+          },
+          {
+            id: 8,
+            title: "ReZero 1-fasl {5-qism}",
+            author: "Hayotni noldan boshlash",
+            views: "50K ko'rish",
+            duration: "2:30",
+            url: "cT12j1nXZxj",
+            type: "screenpal"
+          },
+          
+        ]
+      }
+    ];
+
+    // Initialize the app
+    document.addEventListener('DOMContentLoaded', function() {
+      renderCollections();
+      updateCollectionSelect();
+    });
+
+    // Render collections to the page
+    function renderCollections(filter = '') {
+      const container = document.getElementById('collectionsContainer');
+      container.innerHTML = '';
+      
+      const filteredCollections = collections.filter(collection => 
+        collection.title.toLowerCase().includes(filter.toLowerCase()) ||
+        collection.description.toLowerCase().includes(filter.toLowerCase())
+      );
+      
+      if (filteredCollections.length === 0) {
+        container.innerHTML = '<p style="padding: 20px; text-align: center;">Kolleksiyalar topilmadi</p>';
+        return;
+      }
+      
+      filteredCollections.forEach(collection => {
+        const collectionCard = document.createElement('div');
+        collectionCard.className = 'collection-card';
+        collectionCard.onclick = () => openCollection(collection.id);
+        
+        collectionCard.innerHTML = `
+          <div class="collection-thumbnail">
+            <img src="${collection.thumbnail || 'https://via.placeholder.com/300x180?text=No+Image'}" alt="${collection.title}">
+            <div class="video-count">${collection.videos.length} video</div>
+          </div>
+          <div class="collection-info">
+            <h3 class="collection-title">${collection.title}</h3>
+            <p class="collection-meta">${collection.description}</p>
+          </div>
+        `;
+        
+        container.appendChild(collectionCard);
+      });
+    }
+
+    // Open collection modal
+    function openCollection(collectionId) {
+      const collection = collections.find(c => c.id === collectionId);
+      if (!collection || collection.videos.length === 0) return;
+      
+      document.getElementById('modalCollectionTitle').textContent = collection.title;
+      document.getElementById('modalCollectionCount').textContent = `${collection.videos.length} video`;
+      document.getElementById('modalCollectionDesc').textContent = collection.description;
+      
+      const videosContainer = document.getElementById('collectionVideos');
+      videosContainer.innerHTML = '';
+      
+      collection.videos.forEach(video => {
+        const videoItem = document.createElement('div');
+        videoItem.className = 'collection-video-item';
+        videoItem.onclick = (e) => {
+          e.stopPropagation();
+          playVideo(video);
+        };
+        
+        videoItem.innerHTML = `
+          <h4>${video.title}</h4>
+          <p>${video.author} • ${video.views} • ${video.duration}</p>
+        `;
+        
+        videosContainer.appendChild(videoItem);
+      });
+      
+      // Play the first video in the collection
+      playVideo(collection.videos[0]);
+      
+      document.getElementById('collectionModal').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+
+    // Play a video
+    function playVideo(video) {
+      const player = document.getElementById('videoPlayer');
+      
+      if (video.type === 'screenpal') {
+        player.src = `https://go.screenpal.com/player/${video.url}?width=100%&height=100%&ff=1&title=0`;
+      } else {
+        // YouTube video
+        player.src = video.url.includes('embed') ? 
+          video.url + '?autoplay=1' : 
+          `https://www.youtube.com/embed/${video.url}?autoplay=1`;
+      }
+    }
+
+    // Close modal
+    function closeModal() {
+      document.getElementById('collectionModal').style.display = 'none';
+      document.getElementById('videoPlayer').src = '';
+      document.body.style.overflow = 'auto';
+    }
+
+    // Search collections
+    function searchCollections() {
+      const searchTerm = document.getElementById('searchInput').value;
+      renderCollections(searchTerm);
+    }
+
+    // Open add video modal
+    function openAddVideoModal() {
+      if (collections.length === 0) {
+        alert("Iltimos, avval video kolleksiyasi yarating!");
+        return;
+      }
+      document.getElementById('addVideoModal').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+
+    // Close add video modal
+    function closeAddVideoModal() {
+      document.getElementById('addVideoModal').style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    // Open add collection modal
+    function openAddCollectionModal() {
+      document.getElementById('addCollectionModal').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+
+    // Close add collection modal
+    function closeAddCollectionModal() {
+      document.getElementById('addCollectionModal').style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    // Update collection select dropdown
+    function updateCollectionSelect() {
+      const select = document.getElementById('collectionSelect');
+      select.innerHTML = '';
+      
+      if (collections.length === 0) {
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = 'Kolleksiyalar mavjud emas';
+        select.appendChild(option);
+        return;
+      }
+      
+      collections.forEach(collection => {
+        const option = document.createElement('option');
+        option.value = collection.id;
+        option.textContent = collection.title;
+        select.appendChild(option);
+      });
+    }
+
+    // Add new video to collection
+    function addNewVideo(event) {
+      event.preventDefault();
+      
+      const type = document.getElementById('videoType').value;
+      const url = document.getElementById('videoUrl').value;
+      const title = document.getElementById('videoTitle').value;
+      const author = document.getElementById('videoAuthor').value;
+      const views = document.getElementById('videoViews').value || "0 ko'rish";
+      const duration = document.getElementById('videoDuration').value;
+      const collectionId = parseInt(document.getElementById('collectionSelect').value);
+      
+      const collection = collections.find(c => c.id === collectionId);
+      if (!collection) return;
+      
+      // Extract ID if it's a full ScreenPal URL
+      let videoUrl = url;
+      if (type === 'screenpal' && url.includes('screenpal.com')) {
+        const match = url.match(/player\/([a-zA-Z0-9]+)/);
+        if (match && match[1]) {
+          videoUrl = match[1];
+        }
+      }
+      
+      const newVideo = {
+        id: Date.now(), // Simple unique ID
+        title,
+        author,
+        views,
+        duration,
+        url: videoUrl,
+        type
+      };
+      
+      collection.videos.push(newVideo);
+      
+      // Update the display
+      renderCollections();
+      updateCollectionSelect();
+      closeAddVideoModal();
+      
+      // Reset form
+      event.target.reset();
+    }
+
+    // Add new collection
+    function addNewCollection(event) {
+      event.preventDefault();
+      
+      const title = document.getElementById('collectionTitle').value;
+      const description = document.getElementById('collectionDesc').value;
+      const thumbnail = document.getElementById('collectionThumbnail').value;
+      
+      const newCollection = {
+        id: Date.now(), // Simple unique ID
+        title,
+        description,
+        thumbnail: thumbnail || `https://via.placeholder.com/300x180?text=${encodeURIComponent(title)}`,
+        videos: []
+      };
+      
+      collections.push(newCollection);
+      
+      // Update the display
+      renderCollections();
+      updateCollectionSelect();
+      closeAddCollectionModal();
+      
+      // Reset form
+      event.target.reset();
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      if (event.target.classList.contains('modal')) {
+        closeModal();
+        closeAddVideoModal();
+        closeAddCollectionModal();
+      }
+    }
+  </script>
+</body>
+</html>
